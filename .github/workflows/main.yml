@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Java 25
@@ -26,13 +26,23 @@ jobs:
         with:
           gradle-version: '9.4.0'
 
+      - name: Extract project ZIP
+        run: |
+          unzip -o void-street-client-26.1.2-source.zip -d project
+
+      - name: Check project files
+        run: |
+          ls -la project
+          test -f project/settings.gradle
+          test -f project/build.gradle
+
       - name: Build Fabric JAR
-        run: gradle -p void-street-client build --no-daemon
+        run: gradle -p project build --no-daemon
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: VOID-STREET-CLIENT-26.1.2
-          path: void-street-client/build/libs/*.jar
+          path: project/build/libs/*.jar
           if-no-files-found: error
           
